@@ -1,0 +1,59 @@
+{% if error %}
+<div role="alert" class="mb-6 rounded-lg border border-line bg-surface px-3 py-2.5 font-mono text-xs leading-relaxed text-muted">{{ error }}</div>
+{% endif %}
+
+<article>
+  <header>
+    <div class="flex items-start justify-between gap-4">
+      <h2 class="text-2xl font-semibold tracking-tight {% if not p.title %}text-muted/50{% endif %}">{{ p.title or "Project title" }}</h2>
+      {% if p.stars_count %}
+        <span class="shrink-0 rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-xs text-muted">{{ "{:,}".format(p.stars_count) }} stars</span>
+      {% endif %}
+    </div>
+    <p class="mt-2 text-[15px] leading-relaxed {% if p.tagline %}text-muted{% else %}text-muted/50{% endif %}">{{ p.tagline or "A one-line summary of what you built." }}</p>
+
+    {% if tags %}
+      <ul class="mt-5 flex flex-wrap gap-1.5">
+        {% for t in tags %}<li class="pill">{{ t }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  </header>
+
+  {% if p.screenshot_url %}
+    <figure class="mt-6 overflow-hidden rounded-xl border border-line bg-surface">
+      <img src="{{ p.screenshot_url }}" alt="{{ p.title }} screenshot" loading="lazy" referrerpolicy="no-referrer" class="block w-full">
+    </figure>
+  {% endif %}
+
+  <section class="mt-8">
+    <h3 class="text-sm font-semibold">Problem</h3>
+    <div class="md mt-2 text-[15px] leading-relaxed {% if not problem_html %}text-muted/50{% endif %}">
+      {% if problem_html %}{{ problem_html }}{% else %}<p>What problem does this solve, and for whom?</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="mt-8">
+    <h3 class="text-sm font-semibold">Key build decisions</h3>
+    <div class="md mt-2 text-[15px] leading-relaxed {% if not decisions_html %}text-muted/50{% endif %}">
+      {% if decisions_html %}{{ decisions_html }}{% else %}<p>Bullets on architecture and the tradeoffs you made.</p>{% endif %}
+    </div>
+  </section>
+
+  {% if p.live_url or p.repo_url %}
+    <div class="mt-8 flex flex-wrap gap-2">
+      {% if p.live_url %}<a href="{{ p.live_url }}" target="_blank" rel="noopener noreferrer" class="btn-primary">Live demo</a>{% endif %}
+      {% if p.repo_url %}<a href="{{ p.repo_url }}" target="_blank" rel="noopener noreferrer" class="btn-ghost">GitHub</a>{% endif %}
+    </div>
+  {% endif %}
+</article>
+
+{% if oob %}
+{# Out-of-band swaps: refill the editor inputs after a GitHub import. #}
+{# Attributes mirror the inputs in editor.html exactly. #}
+<input id="f-title" name="title" type="text" maxlength="120" required value="{{ p.title }}" placeholder="Project title" class="field" hx-swap-oob="true">
+<input id="f-tagline" name="tagline" type="text" maxlength="200" value="{{ p.tagline }}" placeholder="One-line summary" class="field" hx-swap-oob="true">
+<input id="f-tech_stack" name="tech_stack" type="text" maxlength="400" value="{{ p.tech_stack }}" placeholder="Python, FastAPI, PostgreSQL" class="field font-mono" hx-swap-oob="true">
+<input id="f-live_url" name="live_url" type="url" value="{{ p.live_url or '' }}" placeholder="https://yourproject.com" class="field font-mono" hx-swap-oob="true">
+<input id="f-repo_url" name="repo_url" type="url" value="{{ p.repo_url or '' }}" placeholder="https://github.com/owner/repo" class="field font-mono" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('import-btn').click();}" hx-swap-oob="true">
+<input id="f-stars_count" name="stars_count" type="hidden" value="{{ p.stars_count }}" hx-swap-oob="true">
+{% endif %}

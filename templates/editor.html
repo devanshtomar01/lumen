@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Edit card" if project else "New card" }} · Lumen{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-7xl px-6 pb-24 pt-8">
+
+  <div class="mb-8 flex items-center justify-between gap-4">
+    <div>
+      <a href="/dashboard" class="text-xs text-muted transition hover:text-ink">Back to dashboard</a>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ "Edit Proof Card" if project else "New Proof Card" }}</h1>
+    </div>
+  </div>
+
+  {% if error %}
+    <div role="alert" class="mb-6 rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink">{{ error }}</div>
+  {% endif %}
+
+  <div class="grid gap-10 lg:grid-cols-2">
+
+    {# ---------- Left column: inputs ---------- #}
+    <form id="editor-form"
+          method="post"
+          action="{{ '/projects/' ~ project.id if project else '/projects' }}"
+          hx-post="/preview"
+          hx-trigger="keyup delay:400ms, change"
+          hx-target="#preview-card"
+          hx-sync="this:replace"
+          class="space-y-8">
+
+      <section>
+        <label for="f-repo_url" class="label">Import from GitHub</label>
+        <div class="flex gap-2">
+          <input id="f-repo_url" name="repo_url" type="url" value="{{ p.repo_url or '' }}"
+                 placeholder="https://github.com/owner/repo" class="field font-mono"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('import-btn').click();}">
+          <button id="import-btn" type="button" class="btn-primary shrink-0"
+                  hx-post="/github/fetch"
+                  hx-target="#preview-card"
+                  hx-indicator="#import-spinner">
+            Import
+            <svg id="import-spinner" class="htmx-indicator h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="3"></circle>
+              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+            </svg>
+          </button>
+        </div>
+        <p class="hint">Optional. Fills the title, tagline, tech stack, demo link and star count. You can edit everything afterward.</p>
+      </section>
+
+      <div class="space-y-5">
+        <div>
+          <label for="f-title" class="label">Title</label>
+          <input id="f-title" name="title" type="text" maxlength="120" required value="{{ p.title }}"
+                 placeholder="Project title" class="field">
+        </div>
+        <div>
+          <label for="f-tagline" class="label">Tagline</label>
+          <input id="f-tagline" name="tagline" type="text" maxlength="200" value="{{ p.tagline }}"
+                 placeholder="One-line summary" class="field">
+        </div>
+        <div>
+          <label for="f-slug" class="label">URL slug <span class="font-normal text-muted">(optional)</span></label>
+          <div class="flex items-center gap-2">
+            <span class="shrink-0 font-mono text-xs text-muted">/u/{{ user.username }}/</span>
+            <input id="f-slug" name="slug" type="text" maxlength="80" value="{{ p.slug or '' }}"
+                   placeholder="generated from title" class="field font-mono">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label for="f-problem_md" class="label">Problem solved</label>
+        <textarea id="f-problem_md" name="problem_md" rows="4" maxlength="2000"
+                  placeholder="Two or three sentences: who had the problem, and why existing options fell short."
+                  class="field leading-relaxed">{{ p.problem_md }}</textarea>
+      </div>
+
+      <div>
+        <label for="f-decisions_md" class="label">Key build decisions</label>
+        <textarea id="f-decisions_md" name="decisions_md" rows="7" maxlength="6000"
+                  placeholder="- Chose Postgres over Redis because...&#10;- Picked polling over websockets so..."
+                  class="field font-mono text-[13px] leading-relaxed">{{ p.decisions_md }}</textarea>
+        <p class="hint">Markdown bullets. Cover architecture and the tradeoffs you made.</p>
+      </div>
+
+      <div>
+        <label for="f-tech_stack" class="label">Tech stack</label>
+        <input id="f-tech_stack" name="tech_stack" type="text" maxlength="400" value="{{ p.tech_stack }}"
+               placeholder="Python, FastAPI, PostgreSQL" class="field font-mono">
+        <p class="hint">Comma-separated. Each item becomes a tag.</p>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label for="f-live_url" class="label">Live demo URL <span class="font-normal text-muted">(optional)</span></label>
+          <input id="f-live_url" name="live_url" type="url" value="{{ p.live_url or '' }}"
+                 placeholder="https://yourproject.com" class="field font-mono">
+        </div>
+        <div>
+          <label for="f-screenshot_url" class="label">Screenshot URL <span class="font-normal text-muted">(optional)</span></label>
+          <input id="f-screenshot_url" name="screenshot_url" type="url" value="{{ p.screenshot_url or '' }}"
+                 placeholder="https://.../screenshot.png" class="field font-mono">
+        </div>
+      </div>
+
+      <input id="f-stars_count" name="stars_count" type="hidden" value="{{ p.stars_count or 0 }}">
+
+      <div class="flex items-center gap-3 border-t border-line pt-6">
+        <button type="submit" class="btn-primary px-5">Save &amp; Publish</button>
+        <a href="/dashboard" class="text-sm text-muted transition hover:text-ink">Cancel</a>
+      </div>
+    </form>
+
+    {# ---------- Right column: live preview ---------- #}
+    <aside class="lg:sticky lg:top-6 lg:self-start">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-sm font-medium">Live preview</h2>
+        <span class="flex items-center gap-2 text-xs text-muted">
+          <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+          Updates as you type
+        </span>
+      </div>
+      <div class="theme-soft overflow-hidden rounded-xl border border-line bg-card text-ink shadow-[0_0_80px_-25px_rgba(255,255,255,.14)]">
+        <div class="flex h-9 items-center gap-3 border-b border-line bg-surface px-3">
+          <div class="flex gap-1.5" aria-hidden="true">
+            <span class="h-2.5 w-2.5 rounded-full bg-line"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-line"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-line"></span>
+          </div>
+          <div class="min-w-0 flex-1 truncate rounded-md border border-line bg-card px-3 py-0.5 text-center font-mono text-[11px] text-muted">lumen.app/u/{{ user.username }}/{{ p.slug or "your-slug" }}</div>
+          <div class="w-10" aria-hidden="true"></div>
+        </div>
+        <div id="preview-card" class="p-6 sm:p-8">
+          {% with error=none, oob=false %}
+            {% include "partials/preview.html" %}
+          {% endwith %}
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</main>
+{% endblock %}

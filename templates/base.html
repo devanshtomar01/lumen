@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" class="bg-canvas">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}Lumen{% endblock %}</title>
+  <meta name="description" content="Turn a messy GitHub repository into a clean, recruiter-ready Proof Card.">
+  {% block head_extra %}{% endblock %}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* Theme tokens (RGB channels). Dark is the default; .theme-light re-scopes a region. */
+    :root {
+      --canvas: 5 5 5;
+      --card: 10 10 12;
+      --surface: 18 18 21;
+      --line: 38 38 43;
+      --ink: 245 245 247;
+      --muted: 139 143 152;
+      --accent: 250 250 250;
+      --onaccent: 10 10 10;
+    }
+    /* Soft light surface for Proof Cards: off-white gray, softer ink, gentle borders */
+    .theme-soft {
+      --canvas: 240 241 243;
+      --card: 240 241 243;
+      --surface: 230 232 236;
+      --line: 214 218 224;
+      --ink: 30 33 38;
+      --muted: 96 103 114;
+      --accent: 30 33 38;
+      --onaccent: 243 244 246;
+    }
+    .theme-light {
+      --canvas: 255 255 255;
+      --card: 255 255 255;
+      --surface: 249 250 251;
+      --line: 234 234 234;
+      --ink: 10 10 10;
+      --muted: 107 114 128;
+      --accent: 17 24 39;
+      --onaccent: 255 255 255;
+    }
+  </style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            canvas: 'rgb(var(--canvas) / <alpha-value>)',
+            card: 'rgb(var(--card) / <alpha-value>)',
+            surface: 'rgb(var(--surface) / <alpha-value>)',
+            line: 'rgb(var(--line) / <alpha-value>)',
+            ink: 'rgb(var(--ink) / <alpha-value>)',
+            muted: 'rgb(var(--muted) / <alpha-value>)',
+            accent: 'rgb(var(--accent) / <alpha-value>)',
+            onaccent: 'rgb(var(--onaccent) / <alpha-value>)'
+          }
+        }
+      }
+    };
+  </script>
+  <style type="text/tailwindcss">
+    @layer components {
+      .field {
+        @apply block w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-muted;
+      }
+      .btn-primary {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-onaccent transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+      }
+      .btn-ghost {
+        @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-transparent px-4 py-2 text-sm font-medium text-ink transition hover:bg-surface hover:border-muted/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+      }
+      .btn-sm {
+        @apply px-3 py-1.5 text-xs;
+      }
+      .pill {
+        @apply inline-flex items-center rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-xs text-ink;
+      }
+      .label {
+        @apply mb-1.5 block text-sm font-medium text-ink;
+      }
+      .hint {
+        @apply mt-1.5 text-xs text-muted;
+      }
+      .seg {
+        @apply rounded-full px-4 py-1.5 text-sm font-medium text-muted transition hover:text-ink;
+      }
+      .seg[aria-pressed="true"] {
+        @apply bg-accent text-onaccent hover:text-onaccent;
+      }
+    }
+  </style>
+  <style>
+    html { -webkit-text-size-adjust: 100%; }
+    body { font-feature-settings: "cv11", "ss01"; }
+
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 0%, #000 20%, transparent 75%);
+              mask-image: radial-gradient(ellipse 70% 70% at 50% 0%, #000 20%, transparent 75%);
+    }
+    .glow { background: radial-gradient(ellipse at center, rgba(255,255,255,.10), rgba(255,255,255,0) 65%); }
+    .text-fade {
+      background: linear-gradient(180deg, #ffffff 25%, rgba(255,255,255,.5) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .md ul { list-style: disc; padding-left: 1.25rem; }
+    .md ol { list-style: decimal; padding-left: 1.25rem; }
+    .md li { margin: .4rem 0; }
+    .md p { margin: .5rem 0; }
+    .md p:first-child, .md ul:first-child { margin-top: 0; }
+    .md strong { font-weight: 600; color: rgb(var(--ink)); }
+    .md code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .85em; background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); border-radius: 4px; padding: 0 .3em; }
+
+    .htmx-swapping { opacity: 0; transition: opacity 300ms ease-out; }
+    kbd { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    ::selection { background: rgba(255,255,255,.22); }
+    @media (prefers-reduced-motion: reduce) {
+      .htmx-swapping { transition: none; }
+      .animate-spin { animation: none; }
+    }
+  </style>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body class="{% block body_class %}relative min-h-screen overflow-x-hidden bg-canvas font-sans text-ink antialiased{% endblock %}">
+
+  {% block backdrop %}
+  <div class="grid-bg pointer-events-none absolute inset-x-0 top-0 -z-10 h-[480px]" aria-hidden="true"></div>
+  {% endblock %}
+
+  {% block header %}
+  <header class="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+    <a href="/" class="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5"></circle>
+        <circle cx="12" cy="12" r="3.5" fill="currentColor"></circle>
+      </svg>
+      Lumen
+    </a>
+    <nav class="flex items-center gap-5 text-sm">
+      {% if user %}
+        <a href="/dashboard" class="text-muted transition hover:text-ink">Dashboard</a>
+        <form method="post" action="/logout">
+          <button type="submit" class="text-muted transition hover:text-ink">Sign out</button>
+        </form>
+        <a href="/editor" class="btn-ghost btn-sm">New card</a>
+      {% else %}
+        <a href="/login" class="text-muted transition hover:text-ink">Sign in</a>
+        <a href="/register" class="btn-ghost btn-sm">Create Card</a>
+      {% endif %}
+    </nav>
+  </header>
+  {% endblock %}
+
+  {% block content %}{% endblock %}
+
+  {% block footer %}
+  <footer class="mt-8 border-t border-line">
+    <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-3">
+      <div>
+        <a href="/" class="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5"></circle>
+            <circle cx="12" cy="12" r="3.5" fill="currentColor"></circle>
+          </svg>
+          Lumen
+        </a>
+        <p class="mt-4 max-w-xs text-sm leading-relaxed text-muted">Proof Cards turn GitHub repositories into one-page summaries that recruiters can skim in thirty seconds.</p>
+      </div>
+      <div>
+        <h4 class="text-sm font-medium">Product</h4>
+        <ul class="mt-4 space-y-2.5 text-sm text-muted">
+          <li><a href="/editor" class="transition hover:text-ink">Create a Proof Card</a></li>
+          <li><a href="/" class="transition hover:text-ink">Example card</a></li>
+          {% if user %}<li><a href="/u/{{ user.username }}" class="transition hover:text-ink">Your public profile</a></li>{% endif %}
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-sm font-medium">Account</h4>
+        <ul class="mt-4 space-y-2.5 text-sm text-muted">
+          {% if user %}
+            <li><a href="/dashboard" class="transition hover:text-ink">Dashboard</a></li>
+            <li><a href="/editor" class="transition hover:text-ink">New card</a></li>
+          {% else %}
+            <li><a href="/login" class="transition hover:text-ink">Sign in</a></li>
+            <li><a href="/register" class="transition hover:text-ink">Create account</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-line">
+      <div class="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <span>&copy; {{ YEAR }} Lumen. All rights reserved.</span>
+        <span>Built with FastAPI, HTMX and Tailwind CSS</span>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <script>
+    function copyText(btn, text) {
+      var original = btn.textContent;
+      function done() {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = original; }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          window.prompt("Copy this link:", text);
+        });
+      } else {
+        window.prompt("Copy this link:", text);
+      }
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

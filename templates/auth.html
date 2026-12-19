@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Create your account" if mode == "register" else "Sign in" }} · Lumen{% endblock %}
+
+{% block content %}
+<main class="mx-auto flex max-w-6xl justify-center px-6 pb-24 pt-12 sm:pt-20">
+  <div class="w-full max-w-sm">
+    <h1 class="text-center text-2xl font-semibold tracking-tight">
+      {% if mode == "register" %}Create your account{% else %}Sign in to Lumen{% endif %}
+    </h1>
+    <p class="mt-2 text-center text-sm text-muted">
+      {% if mode == "register" %}Your username becomes your public URL.{% else %}Pick up where you left off.{% endif %}
+    </p>
+
+    <div class="mt-8 rounded-xl border border-line bg-card p-6">
+      {% if error %}
+        <div role="alert" class="mb-5 rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink">{{ error }}</div>
+      {% endif %}
+
+      {% if mode == "register" %}
+        <form method="post" action="/register" class="space-y-5">
+          <div>
+            <label for="username" class="label">Username</label>
+            <input id="username" name="username" type="text" required minlength="3" maxlength="30" autocomplete="username"
+                   value="{{ form.get('username', '') }}" placeholder="ada-lovelace" class="field font-mono">
+            <p class="hint font-mono">lumen.app/u/<span id="slug-preview" class="text-ink">username</span></p>
+          </div>
+          <div>
+            <label for="email" class="label">Email</label>
+            <input id="email" name="email" type="email" required autocomplete="email"
+                   value="{{ form.get('email', '') }}" placeholder="you@example.com" class="field">
+          </div>
+          <div>
+            <label for="password" class="label">Password</label>
+            <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"
+                   placeholder="At least 8 characters" class="field">
+          </div>
+          <div>
+            <label for="bio" class="label">Bio <span class="font-normal text-muted">(optional)</span></label>
+            <input id="bio" name="bio" type="text" maxlength="160"
+                   value="{{ form.get('bio', '') }}" placeholder="Backend engineer. Building small, reliable tools." class="field">
+          </div>
+          <div>
+            <label for="github_url" class="label">GitHub profile <span class="font-normal text-muted">(optional)</span></label>
+            <input id="github_url" name="github_url" type="url"
+                   value="{{ form.get('github_url', '') }}" placeholder="https://github.com/username" class="field font-mono">
+          </div>
+          <button type="submit" class="btn-primary w-full">Create account</button>
+        </form>
+      {% else %}
+        <form method="post" action="/login" class="space-y-5">
+          <div>
+            <label for="email" class="label">Email</label>
+            <input id="email" name="email" type="email" required autocomplete="email"
+                   value="{{ form.get('email', '') }}" placeholder="you@example.com" class="field">
+          </div>
+          <div>
+            <label for="password" class="label">Password</label>
+            <input id="password" name="password" type="password" required autocomplete="current-password" class="field">
+          </div>
+          <button type="submit" class="btn-primary w-full">Sign in</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <p class="mt-6 text-center text-sm text-muted">
+      {% if mode == "register" %}
+        Already have an account? <a href="/login" class="font-medium text-ink underline underline-offset-4">Sign in</a>
+      {% else %}
+        New to Lumen? <a href="/register" class="font-medium text-ink underline underline-offset-4">Create an account</a>
+      {% endif %}
+    </p>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var input = document.getElementById("username");
+    var out = document.getElementById("slug-preview");
+    if (!input || !out) return;
+    function slug(v) {
+      return v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30);
+    }
+    function update() { out.textContent = slug(input.value) || "username"; }
+    input.addEventListener("input", update);
+    update();
+  })();
+</script>
+{% endblock %}

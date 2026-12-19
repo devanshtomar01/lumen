@@ -1,0 +1,52 @@
+{% macro links(p) %}
+  {% if p.live_url or p.repo_url %}
+    <div class="mt-8 flex flex-wrap gap-2">
+      {% if p.live_url %}<a href="/p/{{ p.id }}/track?type=demo_click" target="_blank" rel="noopener" class="btn-primary">Live demo</a>{% endif %}
+      {% if p.repo_url %}<a href="/p/{{ p.id }}/track?type=repo_click" target="_blank" rel="noopener" class="btn-ghost">GitHub</a>{% endif %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% if mode == "tech" %}
+  <div>
+    <section>
+      <h3 class="text-sm font-semibold">Key build decisions</h3>
+      <div class="md mt-2 text-[15px] leading-relaxed {% if not decisions_html %}text-muted{% endif %}">
+        {% if decisions_html %}{{ decisions_html }}{% else %}<p>No build decisions have been written yet.</p>{% endif %}
+      </div>
+    </section>
+
+    {% if tags %}
+      <section class="mt-8">
+        <h3 class="text-sm font-semibold">Tech stack</h3>
+        <ul class="mt-2 divide-y divide-line border-y border-line">
+          {% for t in tags %}
+            <li class="flex items-center justify-between py-2.5 font-mono text-sm">
+              <span>{{ t }}</span>
+              <span class="text-muted">{{ "%02d"|format(loop.index) }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {{ links(p) }}
+  </div>
+{% else %}
+  <div>
+    {% if p.screenshot_url %}
+      <figure class="overflow-hidden rounded-xl border border-line bg-surface">
+        <img src="{{ p.screenshot_url }}" alt="{{ p.title }} screenshot" loading="lazy" referrerpolicy="no-referrer" class="block w-full">
+      </figure>
+    {% endif %}
+
+    <section class="{% if p.screenshot_url %}mt-8{% endif %}">
+      <h3 class="text-sm font-semibold">Problem</h3>
+      <div class="md mt-2 text-[15px] leading-relaxed {% if not problem_html %}text-muted{% endif %}">
+        {% if problem_html %}{{ problem_html }}{% else %}<p>No problem statement has been written yet.</p>{% endif %}
+      </div>
+    </section>
+
+    {{ links(p) }}
+  </div>
+{% endif %}

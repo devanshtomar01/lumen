@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ p.title }} by {{ author.username }} · Lumen{% endblock %}
+
+{% block head_extra %}
+  <meta name="description" content="{{ p.tagline or p.title }}">
+  <meta property="og:title" content="{{ p.title }}">
+  <meta property="og:description" content="{{ p.tagline or p.title }}">
+  <meta property="og:type" content="article">
+{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-3xl px-6 pb-24 pt-6">
+
+  <a href="/u/{{ author.username }}" class="font-mono text-xs text-muted transition hover:text-ink">{{ author.username }}</a>
+
+  <article class="theme-soft mt-4 rounded-2xl border border-line bg-card text-ink shadow-[0_0_90px_-25px_rgba(255,255,255,.16)]">
+
+    <header class="px-6 pt-8 sm:px-10 sm:pt-10">
+      <div class="flex items-start justify-between gap-4">
+        <h1 class="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{{ p.title }}</h1>
+        {% if p.stars_count %}
+          <span class="mt-1 shrink-0 rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-xs text-muted">{{ "{:,}".format(p.stars_count) }} stars</span>
+        {% endif %}
+      </div>
+      {% if p.tagline %}
+        <p class="mt-3 text-base leading-relaxed text-muted sm:text-lg">{{ p.tagline }}</p>
+      {% endif %}
+      {% if tags %}
+        <ul class="mt-5 flex flex-wrap gap-1.5">
+          {% for t in tags %}<li class="pill">{{ t }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      {% if user and user.id == author.id %}
+        <p class="mt-5 text-xs text-muted">
+          This is your card.
+          <a href="/editor/{{ p.id }}" class="font-medium text-ink underline underline-offset-4">Edit</a>
+        </p>
+      {% endif %}
+    </header>
+
+    <div class="mt-8 px-6 sm:px-10">
+      <div id="seg" role="group" aria-label="Card view" class="inline-flex rounded-full border border-line bg-surface p-1">
+        <button type="button" class="seg" aria-pressed="true"
+                hx-get="/u/{{ author.username }}/{{ p.slug }}/tab?mode=summary"
+                hx-target="#card-tab-content" hx-swap="innerHTML"
+                onclick="setSeg(this)">Summary</button>
+        <button type="button" class="seg" aria-pressed="false"
+                hx-get="/u/{{ author.username }}/{{ p.slug }}/tab?mode=tech"
+                hx-target="#card-tab-content" hx-swap="innerHTML"
+                onclick="setSeg(this)">Technical</button>
+      </div>
+    </div>
+
+    <div id="card-tab-content" class="px-6 pb-10 pt-8 sm:px-10">
+      {% include "partials/card_tab.html" %}
+    </div>
+
+    <footer class="flex flex-wrap items-center justify-between gap-3 rounded-b-2xl border-t border-line bg-surface px-6 py-3 sm:px-10">
+      <a href="/u/{{ author.username }}" class="text-sm font-medium transition hover:underline hover:underline-offset-4">{{ author.username }}</a>
+      <div class="flex items-center gap-4">
+        <span class="font-mono text-xs text-muted">{{ "{:,}".format(view_count) }} views</span>
+        <button type="button" class="btn-ghost btn-sm" data-url="{{ share_url }}"
+                onclick="copyText(this, this.dataset.url)">Copy link</button>
+      </div>
+    </footer>
+  </article>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function setSeg(btn) {
+    var buttons = document.querySelectorAll("#seg .seg");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", buttons[i] === btn ? "true" : "false");
+    }
+  }
+</script>
+{% endblock %}
