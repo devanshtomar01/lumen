@@ -76,17 +76,18 @@
 
       <div id="seg" role="group" aria-label="Card view" class="mt-6 inline-flex rounded-full border border-line bg-surface p-1">
         <button type="button" class="seg" data-seg="summary" aria-pressed="true"
-                hx-get="/u/{{ author.username }}/{{ p.slug }}/tab?mode=summary"
-                hx-target="#card-tab-content" hx-swap="innerHTML"
                 onclick="setSeg(this)">Summary</button>
         <button type="button" class="seg" data-seg="tech" aria-pressed="false"
-                hx-get="/u/{{ author.username }}/{{ p.slug }}/tab?mode=tech"
-                hx-target="#card-tab-content" hx-swap="innerHTML"
                 onclick="setSeg(this)">Technical</button>
       </div>
 
       <div id="card-tab-content" class="mt-5">
-        {% include "partials/card_tab.html" %}
+        <div id="card-tab-summary">
+          {% with mode = "summary" %}{% include "partials/card_tab.html" %}{% endwith %}
+        </div>
+        <div id="card-tab-tech" hidden>
+          {% with mode = "tech" %}{% include "partials/card_tab.html" %}{% endwith %}
+        </div>
       </div>
 
       {% if p.live_url or p.repo_url %}
@@ -147,7 +148,9 @@
   function setSeg(btn) {
     var buttons = document.querySelectorAll("#seg .seg");
     for (var i = 0; i < buttons.length; i++) {
-      buttons[i].setAttribute("aria-pressed", buttons[i] === btn ? "true" : "false");
+      var selected = buttons[i] === btn;
+      buttons[i].setAttribute("aria-pressed", selected ? "true" : "false");
+      document.getElementById("card-tab-" + buttons[i].dataset.seg).hidden = !selected;
     }
   }
 </script>
