@@ -1,77 +1,66 @@
 # Lumen
 
-Lumen turns a messy GitHub repository into a clean, recruiter-ready **Proof Card**: one page that says what problem you solved, how you built it, and which tools you used. Every card lives at a short shareable URL, and every developer gets a public profile grid.
+Lumen turns a GitHub repository into a shareable project card so reviewers can understand its purpose and technical decisions without first scanning the repository.
 
-- Card page: `/u/{username}/{slug}`
-- Profile grid: `/u/{username}`
+## Demo / Screenshots
 
-## Features
+Live demo: [TODO: add deployed URL]
 
-- **GitHub auto-import.** Paste a public repo URL and Lumen fills in the title, tagline, primary language, homepage and star count.
-- **Split-screen editor.** Inputs on the left, a live preview of the exact final card on the right (HTMX, no page reloads).
-- **Recruiter quick-skim toggle.** Switch a card between a 30-second Summary and a Technical view with build decisions and the full stack.
-- **Per-card analytics.** Views, demo clicks and repo clicks, plus click-through rate on the dashboard.
-- **Cookie-based auth.** Argon2 password hashing and signed, HttpOnly session cookies.
+| Home | Editor | Project card | Dashboard |
+| --- | --- | --- | --- |
+| ![Home page](docs/home.png) | ![Card editor](docs/editor.png) | ![Project card](docs/Card.png) | ![Dashboard](docs/dashboard.png) |
 
-## Tech stack
+## Key Features
 
-| Layer | Choice |
-| --- | --- |
-| Backend | FastAPI, httpx, uvicorn |
-| Database | PostgreSQL (SQLite fallback for local testing) via SQLModel |
-| Frontend | Jinja2 templates, HTMX, Tailwind CSS (Play CDN) |
-| Auth | itsdangerous signed cookies, argon2-cffi |
+- Register and sign in with Argon2-hashed passwords and signed session cookies.
+- Import repository details from GitHub and select up to four images found in its README.
+- Create and edit cards with a live preview, project summary, technical overview, links, and screenshots.
+- Share public project cards and profiles; view summary and technical tabs.
+- Track card views and demo/repository link clicks in the dashboard.
 
-There is no Node.js, React or npm build step.
+## Tech Stack
 
-## Run locally
+- **Languages:** Python, HTML, CSS, JavaScript
+- **Backend:** FastAPI, SQLModel
+- **Frontend:** Jinja2, HTMX, Tailwind CSS (CDN)
+- **Databases:** SQLite for local use; PostgreSQL for hosted deployments
+- **Integrations:** GitHub REST API
 
-```bash
+## Prerequisites & Installation
+
+- Python [TODO: specify supported version]
+- Git
+
+```powershell
 git clone https://github.com/devanshtomar01/lumen.git
-cd lumen
+Set-Location lumen
 python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
+Copy-Item .env.example .env
 pip install -r requirements.txt
-cp .env.example .env        # then set SECRET_KEY
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Put the generated value in `.env` as `SECRET_KEY`. Leave `DATABASE_URL` unset to use local SQLite. `GITHUB_TOKEN` is optional and raises the GitHub API rate limit. For HTTPS deployments, set `COOKIE_SECURE=1` and use PostgreSQL.
+
+## Quick Start / Usage
+
+```powershell
 fastapi dev main.py
 ```
 
-Open http://127.0.0.1:8000. With `DATABASE_URL` unset, Lumen creates a local `lumen.db` SQLite file automatically.
+Open <http://127.0.0.1:8000>, create an account, import or enter a project, then save and publish its card.
 
-## Configuration
+## Known Limitations
 
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string. Leave unset to use local SQLite. |
-| `SECRET_KEY` | Signs session cookies. Use a long random value in production. |
-| `COOKIE_SECURE` | Set to `1` when serving over HTTPS. |
-| `GITHUB_TOKEN` | Optional. Raises the GitHub API rate limit for imports. |
-
-## Deploy
-
-Lumen runs on any host that can start a Python web process.
-
-- **Database:** a hosted PostgreSQL instance (for example Neon). Use the full connection string, including `?sslmode=require`, as `DATABASE_URL`.
-- **Build command:** `pip install -r requirements.txt`
-- **Start command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
-- Set `SECRET_KEY` and `COOKIE_SECURE=1` in the host's environment variables.
-
-Do not rely on SQLite in production on hosts with ephemeral filesystems: the file is lost on restart or redeploy.
-
-## Project structure
-
-```
-lumen/
-├── main.py          # routes and app logic
-├── database.py      # engine and sessions
-├── models.py        # User, Project, ProjectEvent
-├── auth.py          # password hashing, signed cookies, slugify
-├── requirements.txt
-├── .env.example
-└── templates/       # Jinja2 pages and HTMX partials
-```
+- No deployment URL is configured yet.
+- README import checks at most 12 image candidates; cards can display up to four. Linked images remain hosted at their original URLs.
+- There is no database migration tool; `create_all` creates missing tables but does not update existing table schemas.
+- Tailwind CSS is loaded from a CDN, which is not recommended for production builds.
+- `SECRET_KEY` has a development fallback and `COOKIE_SECURE` defaults off; configure both appropriately before deployment.
+- User uploads are limited to 30 images and are not reclaimed when a card is deleted.
+- Automated tests currently cover README image parsing, not the full application.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT — [TODO: add a LICENSE file and copyright holder/year].

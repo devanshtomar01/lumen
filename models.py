@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import Column, Text, UniqueConstraint
+from sqlalchemy import Column, LargeBinary, Text, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 
@@ -44,3 +44,22 @@ class ProjectEvent(SQLModel, table=True):
     project_id: int = Field(foreign_key="project.id", index=True)
     event_type: str = Field(index=True, max_length=20)  # view | demo_click | repo_click
     created_at: datetime = Field(default_factory=utcnow)
+
+
+class UploadedImage(SQLModel, table=True):
+    """Screenshots uploaded from the editor, stored in the database so they
+    survive restarts on hosts with a temporary filesystem (Vercel, Render)."""
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    content_type: str = Field(max_length=40)
+    data: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class ProjectScreenshot(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(foreign_key="project.id", index=True)
+    image_url: str = Field(max_length=500)
+    alt_text: str = Field(default="", max_length=200)
+    position: int = Field(default=0)

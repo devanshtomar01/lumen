@@ -19,21 +19,26 @@
     {% endif %}
   </header>
 
-  {% if p.screenshot_url %}
-    <figure class="mt-6 overflow-hidden rounded-xl border border-line bg-surface">
-      <img src="{{ p.screenshot_url }}" alt="{{ p.title }} screenshot" loading="lazy" referrerpolicy="no-referrer" class="block w-full">
-    </figure>
+  {% if screenshots %}
+    <div class="mt-6 grid gap-3 {% if screenshots|length > 1 %}sm:grid-cols-2{% endif %}">
+      {% for image in screenshots %}
+        <figure class="overflow-hidden rounded-xl border border-line bg-surface">
+          <img src="{{ image.url }}" alt="{{ image.alt }}" loading="lazy" referrerpolicy="no-referrer"
+               class="aspect-video block w-full object-cover" onerror="this.closest('figure').remove()">
+        </figure>
+      {% endfor %}
+    </div>
   {% endif %}
 
   <section class="mt-8">
-    <h3 class="text-sm font-semibold">Problem</h3>
+    <h3 class="text-sm font-semibold">Project summary</h3>
     <div class="md mt-2 text-[15px] leading-relaxed {% if not problem_html %}text-muted/50{% endif %}">
       {% if problem_html %}{{ problem_html }}{% else %}<p>What problem does this solve, and for whom?</p>{% endif %}
     </div>
   </section>
 
   <section class="mt-8">
-    <h3 class="text-sm font-semibold">Key build decisions</h3>
+    <h3 class="text-sm font-semibold">Technical overview</h3>
     <div class="md mt-2 text-[15px] leading-relaxed {% if not decisions_html %}text-muted/50{% endif %}">
       {% if decisions_html %}{{ decisions_html }}{% else %}<p>Bullets on architecture and the tradeoffs you made.</p>{% endif %}
     </div>
@@ -41,7 +46,7 @@
 
   {% if p.live_url or p.repo_url %}
     <div class="mt-8 flex flex-wrap gap-2">
-      {% if p.live_url %}<a href="{{ p.live_url }}" target="_blank" rel="noopener noreferrer" class="btn-primary">Live demo</a>{% endif %}
+      {% if p.live_url %}<a href="{{ p.live_url }}" target="_blank" rel="noopener noreferrer" class="btn-primary">Open live project</a>{% endif %}
       {% if p.repo_url %}<a href="{{ p.repo_url }}" target="_blank" rel="noopener noreferrer" class="btn-ghost">GitHub</a>{% endif %}
     </div>
   {% endif %}
@@ -56,4 +61,38 @@
 <input id="f-live_url" name="live_url" type="url" value="{{ p.live_url or '' }}" placeholder="https://yourproject.com" class="field font-mono" hx-swap-oob="true">
 <input id="f-repo_url" name="repo_url" type="url" value="{{ p.repo_url or '' }}" placeholder="https://github.com/owner/repo" class="field font-mono" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('import-btn').click();}" hx-swap-oob="true">
 <input id="f-stars_count" name="stars_count" type="hidden" value="{{ p.stars_count }}" hx-swap-oob="true">
+<input id="f-screenshot_url" name="screenshot_url" type="text" value="{{ p.screenshot_url or '' }}" placeholder="Upload an image, or paste an image link" class="field font-mono" hx-swap-oob="true">
+<div id="readme-screenshots" hx-swap-oob="innerHTML">
+  {% if readme_screenshots %}
+    <fieldset>
+      <legend class="text-sm font-medium text-ink">Screenshots found in the README</legend>
+      <p class="hint">
+        {% if readme_screenshots|length == 12 %}
+          Showing 12 README images. Choose up to four that best explain the project.
+        {% else %}
+          {{ readme_screenshots|length }} image{{ "" if readme_screenshots|length == 1 else "s" }} found. Choose up to four that best explain the project.
+        {% endif %}
+      </p>
+      {% for image in readme_screenshots %}
+        <input type="hidden" name="readme_option_urls" value="{{ image.url }}">
+        <input type="hidden" name="readme_option_alts" value="{{ image.alt }}">
+      {% endfor %}
+      <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {% for image in readme_screenshots %}
+          <label class="cursor-pointer rounded-lg border border-line bg-surface p-2 transition hover:border-muted/60">
+            <img src="{{ image.url }}" alt="{{ image.alt }}" loading="lazy" referrerpolicy="no-referrer"
+                 class="aspect-video w-full rounded-md object-cover" onerror="this.closest('label').remove()">
+            <span class="mt-2 flex items-center gap-2 text-xs text-muted">
+              <input type="checkbox" name="screenshot_urls" value="{{ image.url }}"
+                     {% if image.selected %}checked{% endif %} class="accent-white">
+              <span class="line-clamp-2">{{ image.alt or ("Image " ~ loop.index) }}</span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% else %}
+    <p class="mt-3 text-xs text-muted">No screenshots were found in this README. You can upload or link an image instead.</p>
+  {% endif %}
+</div>
 {% endif %}

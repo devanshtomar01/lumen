@@ -70,18 +70,18 @@
       </div>
 
       <div>
-        <label for="f-problem_md" class="label">Problem solved</label>
-        <textarea id="f-problem_md" name="problem_md" rows="4" maxlength="2000"
-                  placeholder="Two or three sentences: who had the problem, and why existing options fell short."
+        <label for="f-problem_md" class="label">Project summary</label>
+        <textarea id="f-problem_md" name="problem_md" rows="4" maxlength="2000" required
+                placeholder="In two or three sentences, explain who this is for, what it solves and the outcome. Include a measurable result if you have one."
                   class="field leading-relaxed">{{ p.problem_md }}</textarea>
       </div>
 
       <div>
-        <label for="f-decisions_md" class="label">Key build decisions</label>
-        <textarea id="f-decisions_md" name="decisions_md" rows="7" maxlength="6000"
-                  placeholder="- Chose Postgres over Redis because...&#10;- Picked polling over websockets so..."
+        <label for="f-decisions_md" class="label">Technical overview and key decisions</label>
+        <textarea id="f-decisions_md" name="decisions_md" rows="7" maxlength="6000" required
+                placeholder="- Architecture: how the main components work together&#10;- Key decision: what you chose and why&#10;- Trade-off: what you considered and what you learned"
                   class="field font-mono text-[13px] leading-relaxed">{{ p.decisions_md }}</textarea>
-        <p class="hint">Markdown bullets. Cover architecture and the tradeoffs you made.</p>
+        <p class="hint">Help a technical reviewer understand the architecture, your contribution, important trade-offs and what you would improve next. Markdown is supported.</p>
       </div>
 
       <div>
@@ -91,16 +91,66 @@
         <p class="hint">Comma-separated. Each item becomes a tag.</p>
       </div>
 
-      <div class="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label for="f-live_url" class="label">Live demo URL <span class="font-normal text-muted">(optional)</span></label>
-          <input id="f-live_url" name="live_url" type="url" value="{{ p.live_url or '' }}"
-                 placeholder="https://yourproject.com" class="field font-mono">
+      <div>
+        <label for="f-live_url" class="label">Live demo URL <span class="font-normal text-muted">(optional)</span></label>
+        <input id="f-live_url" name="live_url" type="url" value="{{ p.live_url or '' }}"
+               placeholder="https://yourproject.com" class="field font-mono">
+      </div>
+
+      <div>
+        <label for="f-screenshot_url" class="label">Add an image URL <span class="font-normal text-muted">(optional)</span></label>
+        <div class="flex gap-2">
+          <input id="f-screenshot_url" name="screenshot_url" type="text" value="{{ '' if managed_screenshots else (p.screenshot_url or '') }}"
+                 placeholder="Upload an image, or paste an image link" class="field font-mono">
+          <label class="btn-ghost shrink-0 cursor-pointer">
+            <span>Upload</span>
+            <span id="upload-status" class="htmx-indicator text-xs text-muted">Uploading...</span>
+            <input id="f-shot-file" name="file" type="file" class="sr-only"
+                   accept="image/png,image/jpeg,image/webp,image/gif"
+                   onchange="event.stopPropagation()"
+                   hx-post="/upload/screenshot"
+                   hx-encoding="multipart/form-data"
+                   hx-trigger="change"
+                   hx-target="#preview-card"
+                   hx-indicator="#upload-status">
+          </label>
         </div>
-        <div>
-          <label for="f-screenshot_url" class="label">Screenshot URL <span class="font-normal text-muted">(optional)</span></label>
-          <input id="f-screenshot_url" name="screenshot_url" type="url" value="{{ p.screenshot_url or '' }}"
-                 placeholder="https://.../screenshot.png" class="field font-mono">
+        <p class="hint">PNG, JPG, WebP or GIF, up to 2 MB. A pasted link must point straight to an image file.</p>
+        <div id="readme-screenshots" class="mt-4">
+          {% if readme_screenshots %}
+            <fieldset>
+              <legend class="text-sm font-medium text-ink">
+                {{ "Project screenshots" if managed_screenshots else "Screenshots found in the README" }}
+              </legend>
+              <p class="hint">
+                {% if managed_screenshots %}
+                  Choose up to four images to show on your card. Uncheck any image you no longer want.
+                {% elif readme_screenshots|length == 12 %}
+                  Showing 12 README images. Choose up to four that best explain the project.
+                {% else %}
+                  {{ readme_screenshots|length }} image{{ "" if readme_screenshots|length == 1 else "s" }} found. Choose up to four that best explain the project.
+                {% endif %}
+              </p>
+              {% for image in readme_screenshots %}
+                <input type="hidden" name="readme_option_urls" value="{{ image.url }}">
+                <input type="hidden" name="readme_option_alts" value="{{ image.alt }}">
+              {% endfor %}
+              <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {% for image in readme_screenshots %}
+                  <label class="cursor-pointer rounded-lg border border-line bg-surface p-2 transition hover:border-muted/60">
+                    <img src="{{ image.url }}" alt="{{ image.alt }}" loading="lazy" referrerpolicy="no-referrer"
+                         class="aspect-video w-full rounded-md object-cover" onerror="this.closest('label').remove()">
+                    <span class="mt-2 flex items-center gap-2 text-xs text-muted">
+                      <input type="checkbox" name="screenshot_urls" value="{{ image.url }}"
+                             {% if image.selected %}checked{% endif %}
+                             class="accent-white">
+                      <span class="line-clamp-2">{{ image.alt or ("Image " ~ loop.index) }}</span>
+                    </span>
+                  </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+          {% endif %}
         </div>
       </div>
 

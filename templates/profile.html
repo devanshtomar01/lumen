@@ -1,58 +1,85 @@
 {% extends "base.html" %}
 
 {% block title %}{{ author.username }} · Lumen{% endblock %}
+{% block html_class %}bg-canvas{% endblock %}
+{% block color_scheme %}dark{% endblock %}
 
 {% block head_extra %}
   <meta name="description" content="{{ author.bio or ('Proof Cards by ' ~ author.username) }}">
 {% endblock %}
 
 {% block content %}
-<main class="mx-auto max-w-5xl px-6 pb-24 pt-12">
-
-  <header class="max-w-xl">
-    <div class="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface font-mono text-lg" aria-hidden="true">{{ author.username[:1]|upper }}</div>
-    <h1 class="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{{ author.username }}</h1>
-    {% if author.bio %}
-      <p class="mt-3 text-base leading-relaxed text-muted">{{ author.bio }}</p>
-    {% endif %}
-    <div class="mt-5 flex flex-wrap items-center gap-4 text-sm">
-      {% if author.github_url %}
-        <a href="{{ author.github_url }}" target="_blank" rel="noopener noreferrer" class="btn-ghost btn-sm">GitHub</a>
-      {% endif %}
-      <span class="font-mono text-xs text-muted">{{ cards|length }} {{ "card" if cards|length == 1 else "cards" }}</span>
+<main class="mx-auto max-w-6xl px-6 pb-20 pt-10">
+  <header class="overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+    <div class="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-9">
+      <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-line bg-surface font-mono text-3xl" aria-hidden="true">{{ author.username[:1]|upper }}</div>
+      <div class="min-w-0 flex-1">
+        <p class="font-mono text-xs uppercase tracking-[0.16em] text-muted">Project portfolio</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{{ author.username }}</h1>
+        {% if author.bio %}
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-muted">{{ author.bio }}</p>
+        {% endif %}
+        <div class="mt-4 flex flex-wrap items-center gap-3 text-sm">
+          <span class="rounded-full border border-line bg-surface px-3 py-1 font-mono text-xs text-muted">{{ cards|length }} {{ "project" if cards|length == 1 else "projects" }}</span>
+          {% if author.github_url %}
+            <a href="{{ author.github_url }}" target="_blank" rel="noopener noreferrer" class="btn-ghost btn-sm">GitHub profile</a>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </header>
 
   {% if cards %}
-    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <section class="mt-10">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.16em] text-muted">Selected work</p>
+          <h2 class="mt-2 text-xl font-semibold tracking-tight">Project cards</h2>
+        </div>
+        <span class="text-sm text-muted">Open a card for the project summary and technical details</span>
+      </div>
+      <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {% for c in cards %}
         <li>
           <a href="/u/{{ author.username }}/{{ c.p.slug }}"
-             class="flex h-full flex-col rounded-xl border border-line bg-card p-5 transition hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-            <div class="flex items-start justify-between gap-3">
-              <h2 class="text-[15px] font-semibold leading-snug">{{ c.p.title }}</h2>
-              {% if c.p.stars_count %}
-                <span class="shrink-0 font-mono text-xs text-muted">{{ "{:,}".format(c.p.stars_count) }}</span>
+             class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-card transition hover:-translate-y-0.5 hover:border-muted/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <div class="relative aspect-[16/9] overflow-hidden border-b border-line bg-surface">
+              <span class="absolute inset-0 flex items-center justify-center font-mono text-4xl text-muted/40" aria-hidden="true">{{ c.p.title[:1]|upper }}</span>
+              {% if c.p.screenshot_url %}
+                <img src="{{ c.p.screenshot_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" class="absolute inset-0 h-full w-full object-cover object-top" onerror="this.remove()">
               {% endif %}
             </div>
-            {% if c.p.tagline %}
-              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{{ c.p.tagline }}</p>
-            {% endif %}
-            {% if c.tags %}
-              <ul class="mt-auto flex flex-wrap gap-1.5 pt-5">
-                {% for t in c.tags[:4] %}<li class="pill">{{ t }}</li>{% endfor %}
-                {% if c.tags|length > 4 %}<li class="pill text-muted">+{{ c.tags|length - 4 }}</li>{% endif %}
-              </ul>
-            {% endif %}
+            <div class="flex flex-1 flex-col p-5">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="text-base font-semibold leading-snug">{{ c.p.title }}</h3>
+                {% if c.p.stars_count %}<span class="shrink-0 font-mono text-xs text-muted">{{ "{:,}".format(c.p.stars_count) }} stars</span>{% endif %}
+              </div>
+              {% if c.p.tagline %}
+                <p class="mt-2 line-clamp-3 min-h-[3.75rem] text-sm leading-relaxed text-muted">{{ c.p.tagline }}</p>
+              {% else %}
+                <p class="mt-2 min-h-[3.75rem] text-sm leading-relaxed text-muted">Open the project card for its overview and engineering notes.</p>
+              {% endif %}
+              {% if c.tags %}
+                <ul class="mt-4 flex flex-wrap gap-1.5">
+                  {% for t in c.tags[:4] %}<li class="pill">{{ t }}</li>{% endfor %}
+                  {% if c.tags|length > 4 %}<li class="pill text-muted">+{{ c.tags|length - 4 }}</li>{% endif %}
+                </ul>
+              {% endif %}
+              <span class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-ink">
+                View project card <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </div>
           </a>
         </li>
       {% endfor %}
-    </ul>
+      </ul>
+    </section>
   {% else %}
-    <div class="mt-12 rounded-xl border border-dashed border-line px-6 py-16 text-center">
-      <h2 class="text-base font-medium">No published cards yet</h2>
+    <div class="mt-10 rounded-2xl border border-dashed border-line bg-card px-6 py-16 text-center">
+      <h2 class="text-base font-semibold">No published cards yet</h2>
       <p class="mt-1 text-sm text-muted">Check back soon.</p>
     </div>
   {% endif %}
+
 </main>
 {% endblock %}

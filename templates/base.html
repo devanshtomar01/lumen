@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" class="bg-canvas">
+<html lang="en" class="{% block html_class %}bg-canvas{% endblock %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="{% block color_scheme %}dark{% endblock %}">
   <title>{% block title %}Lumen{% endblock %}</title>
   <meta name="description" content="Turn a messy GitHub repository into a clean, recruiter-ready Proof Card.">
   {% block head_extra %}{% endblock %}
@@ -13,18 +13,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <style>
-    /* Theme tokens (RGB channels). Dark is the default; .theme-light re-scopes a region. */
+    /* Theme tokens (RGB channels). Soft themes re-scope an individual preview surface. */
     :root {
-      --canvas: 5 5 5;
-      --card: 10 10 12;
-      --surface: 18 18 21;
-      --line: 38 38 43;
-      --ink: 245 245 247;
-      --muted: 139 143 152;
-      --accent: 250 250 250;
-      --onaccent: 10 10 10;
+      --canvas: 11 13 17;
+      --card: 17 20 26;
+      --surface: 23 27 35;
+      --line: 38 43 55;
+      --ink: 238 240 244;
+      --muted: 139 146 160;
+      --accent: 245 246 248;
+      --onaccent: 11 13 17;
     }
-    /* Soft light surface for Proof Cards: off-white gray, softer ink, gentle borders */
     .theme-soft {
       --canvas: 240 241 243;
       --card: 240 241 243;
@@ -65,6 +64,9 @@
             muted: 'rgb(var(--muted) / <alpha-value>)',
             accent: 'rgb(var(--accent) / <alpha-value>)',
             onaccent: 'rgb(var(--onaccent) / <alpha-value>)'
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(16,24,40,.05), 0 14px 34px -18px rgba(16,24,40,.22)'
           }
         }
       }
@@ -107,8 +109,8 @@
 
     .grid-bg {
       background-image:
-        linear-gradient(to right, rgba(255,255,255,.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255,255,255,.045) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.04) 1px, transparent 1px);
       background-size: 64px 64px;
       -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 0%, #000 20%, transparent 75%);
               mask-image: radial-gradient(ellipse 70% 70% at 50% 0%, #000 20%, transparent 75%);
@@ -121,15 +123,17 @@
 
     .md ul { list-style: disc; padding-left: 1.25rem; }
     .md ol { list-style: decimal; padding-left: 1.25rem; }
-    .md li { margin: .4rem 0; }
-    .md p { margin: .5rem 0; }
+    .md li { margin: .5rem 0; }
+    .md li::marker { color: rgb(var(--muted)); }
+    .md p { margin: .6rem 0; }
     .md p:first-child, .md ul:first-child { margin-top: 0; }
     .md strong { font-weight: 600; color: rgb(var(--ink)); }
     .md code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .85em; background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); border-radius: 4px; padding: 0 .3em; }
 
     .htmx-swapping { opacity: 0; transition: opacity 300ms ease-out; }
     kbd { font-family: "JetBrains Mono", ui-monospace, monospace; }
-    ::selection { background: rgba(255,255,255,.22); }
+    ::selection { background: rgba(120,130,255,.25); }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     @media (prefers-reduced-motion: reduce) {
       .htmx-swapping { transition: none; }
       .animate-spin { animation: none; }
@@ -186,7 +190,7 @@
         <h4 class="text-sm font-medium">Product</h4>
         <ul class="mt-4 space-y-2.5 text-sm text-muted">
           <li><a href="/editor" class="transition hover:text-ink">Create a Proof Card</a></li>
-          <li><a href="/" class="transition hover:text-ink">Example card</a></li>
+          <li><a href="/" class="transition hover:text-ink">Home</a></li>
           {% if user %}<li><a href="/u/{{ user.username }}" class="transition hover:text-ink">Your public profile</a></li>{% endif %}
         </ul>
       </div>
@@ -226,6 +230,13 @@
       } else {
         window.prompt("Copy this link:", text);
       }
+    }
+    // Shown instead of a broken-image icon when a screenshot link does not load.
+    function imgFail(img) {
+      var d = document.createElement("div");
+      d.className = "px-6 py-12 text-center text-sm text-muted";
+      d.textContent = "This screenshot could not be loaded. Upload the image in the editor instead.";
+      img.replaceWith(d);
     }
   </script>
   {% block scripts %}{% endblock %}

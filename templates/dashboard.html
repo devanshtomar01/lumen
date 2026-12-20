@@ -4,43 +4,65 @@
 
 {% block content %}
 {% set total_ctr = ((total_clicks * 100 / total_views) | round(1)) if total_views else 0 %}
-<main class="mx-auto max-w-4xl px-6 pb-24 pt-10">
+<main class="mx-auto max-w-5xl px-6 pb-24 pt-8">
 
-  <div class="flex items-end justify-between gap-4">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
-      <h1 class="text-3xl font-bold tracking-tight">Your cards</h1>
-      <p class="mt-1.5 font-mono text-xs text-muted">lumen.app/u/{{ user.username }}</p>
+      <p class="font-mono text-xs text-muted">lumen.app/u/{{ user.username }}</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight">Dashboard</h1>
+      <p class="mt-1.5 text-sm text-muted">Welcome back, {{ user.username }}. Here is how your cards are doing.</p>
     </div>
-    <a href="/editor" class="btn-primary">New card</a>
+    <div class="flex items-center gap-2">
+      <a href="/u/{{ user.username }}" class="btn-ghost">Public profile</a>
+      <a href="/editor" class="btn-primary">New card</a>
+    </div>
   </div>
 
-  <dl class="mt-8 grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-card sm:grid-cols-4 sm:divide-x sm:divide-line">
-    <div class="border-b border-line px-5 py-4 sm:border-b-0">
-      <dt class="text-xs text-muted">Cards</dt>
-      <dd class="mt-1.5 font-mono text-2xl">{{ rows|length }}</dd>
+  <dl class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="rounded-xl border border-line bg-card p-5">
+      <dt class="text-xs text-muted">Published cards</dt>
+      <dd class="mt-2 font-mono text-3xl">{{ rows|length }}</dd>
+      <p class="mt-1 text-xs text-muted">in your profile</p>
     </div>
-    <div class="border-b border-l border-line px-5 py-4 sm:border-b-0 sm:border-l-0">
+    <div class="rounded-xl border border-line bg-card p-5">
       <dt class="text-xs text-muted">Total views</dt>
-      <dd class="mt-1.5 font-mono text-2xl">{{ "{:,}".format(total_views) }}</dd>
+      <dd class="mt-2 font-mono text-3xl">{{ "{:,}".format(total_views) }}</dd>
+      <p class="mt-1 text-xs text-muted">{{ "{:,}".format(week_views) }} in the last 7 days</p>
     </div>
-    <div class="px-5 py-4">
+    <div class="rounded-xl border border-line bg-card p-5">
       <dt class="text-xs text-muted">Link clicks</dt>
-      <dd class="mt-1.5 font-mono text-2xl">{{ "{:,}".format(total_clicks) }}</dd>
+      <dd class="mt-2 font-mono text-3xl">{{ "{:,}".format(total_clicks) }}</dd>
+      <p class="mt-1 text-xs text-muted">demo and code links</p>
     </div>
-    <div class="border-l border-line px-5 py-4 sm:border-l-0">
+    <div class="rounded-xl border border-line bg-card p-5">
       <dt class="text-xs text-muted">Click-through</dt>
-      <dd class="mt-1.5 font-mono text-2xl">{{ total_ctr }}%</dd>
+      <dd class="mt-2 font-mono text-3xl">{{ total_ctr }}%</dd>
+      <p class="mt-1 text-xs text-muted">clicks per view</p>
     </div>
   </dl>
 
+  <div class="mt-10 flex items-center justify-between">
+    <h2 class="text-lg font-semibold tracking-tight">Your cards</h2>
+  </div>
+
   {% if rows %}
-    <ul id="card-list" class="mt-8 divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
+    <ul id="card-list" class="mt-4 space-y-3">
       {% for r in rows %}
         {% set ctr = ((r.clicks * 100 / r.views) | round(1)) if r.views else 0 %}
-        <li id="row-{{ r.p.id }}" class="p-5">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div class="min-w-0">
-              <a href="/u/{{ user.username }}/{{ r.p.slug }}" class="block truncate text-[15px] font-semibold hover:underline hover:underline-offset-4">{{ r.p.title }}</a>
+        <li id="row-{{ r.p.id }}" class="rounded-xl border border-line bg-card p-4 sm:p-5">
+          <div class="flex flex-col gap-5 lg:flex-row lg:items-center">
+
+            {# thumbnail #}
+            <a href="/u/{{ user.username }}/{{ r.p.slug }}" class="relative block h-24 w-full shrink-0 overflow-hidden rounded-lg border border-line bg-surface sm:h-20 sm:w-36" aria-hidden="true" tabindex="-1">
+              <span class="absolute inset-0 flex items-center justify-center font-mono text-2xl text-muted/50">{{ r.p.title[:1]|upper }}</span>
+              {% if r.p.screenshot_url %}
+                <img src="{{ r.p.screenshot_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" class="absolute inset-0 h-full w-full object-cover object-top" onerror="this.remove()">
+              {% endif %}
+            </a>
+
+            {# details #}
+            <div class="min-w-0 flex-1">
+              <a href="/u/{{ user.username }}/{{ r.p.slug }}" class="block truncate text-base font-semibold hover:underline hover:underline-offset-4">{{ r.p.title }}</a>
               {% if r.p.tagline %}<p class="mt-0.5 truncate text-sm text-muted">{{ r.p.tagline }}</p>{% endif %}
               <p class="mt-2 truncate font-mono text-xs text-muted">/u/{{ user.username }}/{{ r.p.slug }}</p>
               {% if r.tags %}
@@ -50,36 +72,41 @@
               {% endif %}
             </div>
 
-            <div class="flex shrink-0 flex-wrap items-center gap-2">
-              <a href="/u/{{ user.username }}/{{ r.p.slug }}" class="btn-ghost btn-sm">View</a>
-              <a href="/editor/{{ r.p.id }}" class="btn-ghost btn-sm">Edit</a>
-              <button type="button" class="btn-ghost btn-sm"
-                      data-url="{{ base_url }}/u/{{ user.username }}/{{ r.p.slug }}"
-                      onclick="copyText(this, this.dataset.url)">Copy URL</button>
-              <button type="button" class="btn-ghost btn-sm"
-                      hx-delete="/projects/{{ r.p.id }}"
-                      hx-target="#row-{{ r.p.id }}"
-                      hx-swap="outerHTML swap:300ms"
-                      hx-confirm="Delete this card? Its views and clicks will be removed too.">Delete</button>
+            {# metrics #}
+            <div class="shrink-0 lg:w-48">
+              <div class="flex h-9 items-end gap-1" role="img" aria-label="Views per day over the last 7 days">
+                {% for d in r.spark %}
+                  <span class="w-full rounded-sm {{ 'bg-accent' if d.n else 'bg-line' }}" style="height: {{ d.pct }}%" title="{{ d.label }}: {{ d.n }} views"></span>
+                {% endfor %}
+              </div>
+              <p class="mt-2 font-mono text-xs text-muted"><span class="text-ink">{{ r.week }}</span> views this week</p>
+              <p class="mt-1 font-mono text-xs text-muted">
+                <span class="text-ink">{{ "{:,}".format(r.views) }}</span> total
+                &nbsp;/&nbsp;
+                <span class="text-ink">{{ "{:,}".format(r.clicks) }}</span> clicks
+                &nbsp;/&nbsp;
+                <span class="text-ink">{{ ctr }}%</span>
+              </p>
             </div>
           </div>
 
-          {# Click-through meter: clicks as a share of views #}
-          <div class="mt-5" title="{{ r.clicks }} clicks from {{ r.views }} views">
-            <div class="flex items-center justify-between font-mono text-xs text-muted">
-              <span><span class="text-ink">{{ "{:,}".format(r.views) }}</span> views &nbsp;/&nbsp; <span class="text-ink">{{ "{:,}".format(r.clicks) }}</span> clicks</span>
-              <span>{{ ctr }}% click-through</span>
-            </div>
-            <div class="mt-2 h-1 overflow-hidden rounded-full bg-line" role="presentation">
-              <div class="h-full rounded-full bg-accent" style="width: {{ [ctr, 100] | min }}%"></div>
-            </div>
+          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+            <a href="/u/{{ user.username }}/{{ r.p.slug }}" class="btn-ghost btn-sm">View</a>
+            <a href="/editor/{{ r.p.id }}" class="btn-ghost btn-sm">Edit</a>
+            <button type="button" class="btn-ghost btn-sm"
+                    data-url="{{ base_url }}/u/{{ user.username }}/{{ r.p.slug }}"
+                    onclick="copyText(this, this.dataset.url)">Copy URL</button>
+            <button type="button" class="btn-ghost btn-sm ml-auto"
+                    hx-delete="/projects/{{ r.p.id }}"
+                    hx-target="#row-{{ r.p.id }}"
+                    hx-swap="outerHTML swap:300ms"
+                    hx-confirm="Delete this card? Its views and clicks will be removed too.">Delete</button>
           </div>
         </li>
       {% endfor %}
     </ul>
   {% else %}
-    <div class="mt-8 rounded-xl border border-dashed border-line bg-card px-6 py-14 text-center">
-      {# Skeleton of a Proof Card, so people see what they are about to make #}
+    <div class="mt-4 rounded-xl border border-dashed border-line bg-card px-6 py-14 text-center">
       <div class="mx-auto w-full max-w-xs rounded-xl border border-line bg-surface p-4 text-left" aria-hidden="true">
         <div class="flex items-center justify-between">
           <div class="h-3 w-24 rounded bg-line"></div>
@@ -94,7 +121,7 @@
         </div>
         <div class="mt-4 h-14 rounded-lg border border-line"></div>
       </div>
-      <h2 class="mt-8 text-base font-semibold">No cards yet</h2>
+      <h3 class="mt-8 text-base font-semibold">No cards yet</h3>
       <p class="mx-auto mt-1 max-w-sm text-sm text-muted">Import a repository from GitHub and publish your first Proof Card.</p>
       <a href="/editor" class="btn-primary mt-6">Create a Proof Card</a>
     </div>

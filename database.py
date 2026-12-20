@@ -12,20 +12,32 @@ if not DATABASE_URL:
     # Local-testing fallback ONLY when DATABASE_URL is unset.
     DATABASE_URL = "sqlite:///./lumen.db"
 
-# Some hosts still hand out the legacy "postgres://" scheme.
-if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+# Always use the psycopg2 driver we install. Newer SQLAlchemy defaults a bare
+# "postgresql://" URL to psycopg (v3), which is not installed here. This also
+# upgrades the legacy "postgres://" scheme some hosts still hand out.
+for _prefix in ("postgres://", "postgresql://"):
+    if DATABASE_URL.startswith(_prefix):
+        DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL[len(_prefix):]
+        break
 
-_connect_args = {}
+_engine_kwargs = {"echo": False, "pool_pre_ping": True}
+
 if DATABASE_URL.startswith("sqlite"):
-    _connect_args = {"check_same_thread": False}
+    _engine_kwargs["connect_args"] = {"check_same_thread": False}
+else:
+    # Serverless-friendly pool for hosted Postgres (Neon, Supabase, ...):
+    # keep few connections, and recycle them before the server drops idle ones.
+    _engine_kwargs.update(pool_size=3, max_overflow=2, pool_recycle=300)
 
-engine = create_engine(
-    DATABASE_URL,
-    echo=False,
-    pool_pre_ping=True,
-    connect_args=_connect_args,
-)
+engine = create_engine(DATABASE_URL, **_engine_kwargs)
+
+
+def describe_database() -> str:
+    """Human-readable description of the active database (never includes the password)."""
+    url = engine.url
+    if url.get_backend_name() == "sqlite":
+        return f"SQLite file ({url.database}) - local testing only"
+    return f"PostgreSQL at {url.host}"
 
 
 def create_db_and_tables() -> None:
