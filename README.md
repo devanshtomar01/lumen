@@ -4,7 +4,7 @@ Lumen turns a GitHub repository into a shareable project card so reviewers can u
 
 ## Demo / Screenshots
 
-Live demo: [TODO: add deployed URL]
+Live demo:https://lumen-two-gilt.vercel.app/
 
 | Home | Editor | Project card | Dashboard |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Live demo: [TODO: add deployed URL]
 
 ## Prerequisites & Installation
 
-- Python [TODO: specify supported version]
+- Python
 - Git
 
 ```powershell
@@ -63,4 +63,4 @@ Open <http://127.0.0.1:8000>, create an account, import or enter a project, then
 
 ## License
 
-MIT — [TODO: add a LICENSE file and copyright holder/year].
+MIT — License
